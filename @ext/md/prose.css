@@ -1,0 +1,712 @@
+/* nsg-ui-md · prose
+ *
+ * Reading typography for rendered markdown, built on the nsg-ui tokens. This is
+ * an extension, not a foundation: it declares no palette and no page. The page
+ * is already painted by an nsg-ui theme, and this file only styles the inside of
+ * one element:
+ *
+ *   @import 'nsg-ui/themes/modern-brut.css';
+ *   @import 'nsg-ui-md/prose.css';            <- after the theme
+ *
+ *   <div class="nsg-prose"> ...rendered markdown... </div>
+ *
+ * Order matters: every value here is a var() into nsg-ui, and a missing theme
+ * makes them inherit silently rather than fail loudly.
+ *
+ * The file is plain CSS on purpose — no @apply, no utilities — because the theme
+ * design layers it sits next to are plain CSS too, and because a rendered
+ * document is raw HTML: it can never be components.
+ *
+ * Two blocks: STRUCTURE (measure, rhythm, element resets — theme-neutral) and
+ * VOICE (the Modern Brut reading voice: mono labels, ink rules, square geometry).
+ * A second foundation can restyle the voice block without touching structure.
+ *
+ * Markup contract: see README.md. The short version — the renderer owns the
+ * hooks (.callout[data-kind], .code-wrap, .table-shell, figure[data-diagram],
+ * .header-anchor[data-label], .h-num), this file owns how they look.
+ */
+
+/* ============================================================================
+ * TOKENS · prose-only, with defaults
+ *
+ * nsg-ui owns colour, type and geometry. These are the reading scale — the only
+ * knobs a consumer normally sets, on :root or on any ancestor:
+ *
+ *   --prose-font            reading face      default: --font-sans
+ *   --prose-size            body size         default: 1.185rem
+ *   --prose-leading         body line-height  default: 1.72
+ *   --prose-scroll-margin   anchor offset     default: 5rem
+ *
+ * They are read as var(--token, default) rather than declared on .nsg-prose, so
+ * a consumer overriding one is never fighting a declaration from this file.
+ * ========================================================================== */
+
+/* ============================================================================
+ * STRUCTURE
+ * ========================================================================== */
+
+.nsg-prose {
+  font-family: var(--prose-font, var(--font-sans));
+  font-size: var(--prose-size, 1.185rem);
+  line-height: var(--prose-leading, 1.72);
+  color: var(--color-text);
+  text-wrap: pretty;
+}
+
+.nsg-prose :is(h1, h2, h3, h4) {
+  scroll-margin-top: var(--prose-scroll-margin, 5rem);
+}
+
+.nsg-prose p {
+  margin: 1em 0;
+}
+
+.nsg-prose h1 {
+  margin: 2.6em 0 0.8em;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+/* Headings: display face for the title, the body face for everything below it —
+   the reading column keeps one voice and the hierarchy comes from scale. */
+.nsg-prose h2 {
+  position: relative;
+  margin: 2.9em 0 1em;
+  padding-top: 1.1rem;
+  border-top: var(--nsg-border-width) solid var(--color-border);
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.nsg-prose > h2:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.nsg-prose h3 {
+  margin: 1.8em 0 0.6em;
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.nsg-prose h4 {
+  margin: 1.6em 0 0.4em;
+  font-family: var(--font-display);
+  font-size: 1.02rem;
+  font-weight: 600;
+}
+
+.nsg-prose h5,
+.nsg-prose h6 {
+  margin: 1.3em 0 0.3em;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.nsg-prose ul,
+.nsg-prose ol {
+  margin: 1.2em 0;
+  padding-left: 1.5em;
+}
+
+.nsg-prose ul {
+  list-style: disc;
+}
+
+.nsg-prose ol {
+  list-style: decimal;
+}
+
+.nsg-prose li {
+  margin: 0.5em 0;
+}
+
+.nsg-prose ul ul {
+  margin: 0.4em 0 0.2em;
+  padding-left: 1.4em;
+}
+
+.nsg-prose a {
+  color: var(--color-primary-600);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  overflow-wrap: break-word;
+}
+
+.nsg-prose a:hover {
+  text-decoration-thickness: var(--nsg-border-width);
+}
+
+.nsg-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-border-subtle);
+  padding: 0.06em 0.3em;
+  /* an identifier has no spaces to break at, so one long one used to push the
+     whole paragraph past the viewport on a narrow screen */
+  overflow-wrap: break-word;
+}
+
+.nsg-prose pre {
+  margin: 1.4em 0;
+  border: var(--nsg-border-width) solid var(--color-border);
+  background: var(--color-surface-sunken);
+  padding: 14px 18px;
+  overflow-x: auto;
+}
+
+.nsg-prose pre code {
+  font-size: 0.78rem;
+  line-height: 1.65;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+/* a callout is also a blockquote when it came from a GFM alert — it keeps the
+   card, not the pull-quote voice */
+.nsg-prose blockquote:not(.callout) {
+  margin: 2em 0;
+  padding: 0.2em 0 0.2em 1.4em;
+  border-left: 3px solid var(--color-primary-500);
+  font-size: 1.32rem;
+  line-height: 1.5;
+  font-style: italic;
+  color: var(--color-text);
+}
+
+.nsg-prose blockquote:not(.callout) p {
+  margin: 0.4em 0;
+}
+
+.nsg-prose hr {
+  margin: 2.4em 0;
+  border: 0;
+  border-top: var(--nsg-border-width) solid var(--color-border);
+}
+
+.nsg-prose table {
+  width: 100%;
+  margin: 1.4em 0;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.nsg-prose thead {
+  border-bottom: var(--nsg-border-width) solid var(--color-border);
+}
+
+.nsg-prose th {
+  padding: 8px 12px;
+  text-align: left;
+  vertical-align: bottom;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.nsg-prose td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--color-border-subtle);
+  vertical-align: top;
+}
+
+.nsg-prose td code {
+  font-size: 0.82em;
+}
+
+.nsg-prose figure {
+  margin: 1.7em 0;
+}
+
+.nsg-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: var(--nsg-border-width) solid var(--color-border);
+}
+
+.nsg-prose figcaption {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.nsg-prose dl {
+  margin: 1.2em 0;
+}
+
+.nsg-prose dt {
+  margin-top: 0.8em;
+  font-weight: 600;
+}
+
+.nsg-prose dd {
+  margin: 0.15em 0 0 1.4em;
+  font-size: 0.95em;
+  color: var(--color-text-secondary);
+}
+
+.nsg-prose details {
+  margin: 1.5em 0;
+  border: var(--nsg-border-width) solid var(--color-border);
+  background: var(--color-surface-raised);
+  padding: 12px 16px;
+}
+
+.nsg-prose summary {
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.nsg-prose details[open] summary {
+  margin-bottom: 8px;
+}
+
+.nsg-prose details p {
+  margin: 0.5em 0 0;
+  font-size: 0.98rem;
+}
+
+.nsg-prose kbd {
+  font-family: var(--font-mono);
+  font-size: 0.78em;
+  padding: 0.05em 0.4em;
+  border: 1px solid var(--color-border-subtle);
+  border-bottom-width: 2px;
+  border-radius: var(--nsg-radius-xs);
+  background: var(--color-surface-sunken);
+}
+
+.nsg-prose sub {
+  vertical-align: sub;
+  font-size: 0.72em;
+}
+
+.nsg-prose sup {
+  vertical-align: super;
+  font-size: 0.72em;
+}
+
+.nsg-prose math {
+  font-family: var(--prose-font, var(--font-sans));
+  font-size: 1.02em;
+}
+
+.nsg-prose .katex-display {
+  margin: 1.4em 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+/* ============================================================================
+ * VOICE · Modern Brut
+ * ========================================================================== */
+
+/* Section numbers sit in the gutter, out of the reading flow, and drop above the
+   heading when the column is too narrow to hold them. */
+.nsg-prose .h-num {
+  position: absolute;
+  left: -3.4em;
+  top: 1.35rem;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  color: var(--color-primary-600);
+}
+
+@media (max-width: 880px) {
+  .nsg-prose .h-num {
+    position: static;
+    display: block;
+    margin-bottom: 6px;
+  }
+}
+
+/* The deck: a summary line, set in the reading face at display size. */
+.nsg-prose h2.deck {
+  margin: 0 0 0.6em;
+  padding-top: 0;
+  border-top: 0;
+  font-family: var(--prose-font, var(--font-sans));
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: -0.008em;
+  color: var(--color-text);
+  text-wrap: balance;
+  max-width: 34ch;
+}
+
+.nsg-prose h2.deck strong {
+  font-weight: 600;
+}
+
+.nsg-prose li::marker {
+  color: var(--color-primary-600);
+}
+
+.nsg-prose ol li::marker {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+.nsg-prose mark {
+  /* the acid stays bright in both plates, so its label stays dark: --color-text
+     would flip to the light ink in dark and land at ~1.3:1 */
+  background: var(--nsg-spot-3);
+  color: var(--nsg-ink-on-acid, #111113);
+  padding: 0.02em 0.12em;
+}
+
+.nsg-prose del {
+  text-decoration: line-through;
+  text-decoration-thickness: var(--nsg-border-width);
+  color: var(--color-text-muted);
+}
+
+/* Footnotes: a back-matter sheet, not body copy. */
+.nsg-prose .footnotes-sep {
+  display: none;
+}
+
+.nsg-prose .footnotes {
+  margin-top: 4.5em;
+  padding-top: 14px;
+  border-top: var(--nsg-border-width) solid var(--color-border);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.nsg-prose .footnotes-title {
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.nsg-prose .footnotes-list {
+  margin: 0;
+  padding-left: 1.4em;
+  list-style: decimal;
+}
+
+.nsg-prose .footnote-item {
+  margin: 0.45em 0;
+}
+
+/* the parser wraps each note in a paragraph; the list owns the rhythm */
+.nsg-prose .footnote-item p {
+  margin: 0;
+}
+
+.nsg-prose .footnote-item::marker {
+  font-family: var(--font-mono);
+  font-size: 0.75em;
+  color: var(--color-primary-600);
+}
+
+.nsg-prose .footnote-ref {
+  padding-left: 1px;
+  font-family: var(--font-mono);
+  font-size: 0.62em;
+  color: var(--color-primary-600);
+  text-decoration: none;
+  vertical-align: super;
+}
+
+/* the marker is a link inside the superscript; the prose link affordance is for
+   prose, not for a numeral */
+.nsg-prose .footnote-ref a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.nsg-prose .footnote-backref {
+  margin-left: 2px;
+  color: var(--color-primary-600);
+  text-decoration: none;
+}
+
+/* Task lists: a square, 11px, ink-ruled; checked is the action ink, with the
+   paper showing through the middle. */
+.nsg-prose .contains-task-list {
+  padding-left: 0;
+  list-style: none;
+}
+
+.nsg-prose .task-list-item {
+  position: relative;
+  padding-left: 1.7em;
+  list-style: none;
+}
+
+.nsg-prose .task-list-item input[type='checkbox'] {
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 11px;
+  height: 11px;
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  border: var(--nsg-border-width) solid var(--color-border);
+  border-radius: var(--nsg-radius-xs);
+  background: var(--color-surface);
+}
+
+.nsg-prose .task-list-item input[type='checkbox']:checked {
+  background: var(--color-primary-500);
+  border-color: var(--color-primary-500);
+}
+
+.nsg-prose .task-list-item input[type='checkbox']:checked::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  background: var(--color-surface);
+}
+
+/* ============================================================================
+ * FURNITURE · the hooks the renderer emits
+ *
+ * Nothing here is markdown syntax; each block is what a renderer adds around it.
+ * Behaviour (clipboard, scroll detection, drawing) stays in the app — this only
+ * decides how the state looks.
+ * ========================================================================== */
+
+/* Code blocks: the copy chip earns its block on hover, like every other action. */
+.nsg-prose .code-wrap {
+  position: relative;
+  margin: 1.7em 0;
+}
+
+.nsg-prose .code-wrap pre {
+  margin: 0;
+}
+
+.nsg-prose .code-copy {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 2px 6px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--nsg-radius-xs);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.nsg-prose .code-copy::after {
+  content: attr(data-label);
+}
+
+.nsg-prose .code-copy:hover,
+.nsg-prose .code-copy:focus-visible {
+  border-color: var(--color-border);
+  color: var(--color-text);
+  box-shadow: 2px 2px 0 var(--color-border);
+  transform: translate(-1px, -1px);
+}
+
+/* Wide tables: the shell holds the scroll, the fade says more is off-screen, and
+   the hint names it. The app toggles [hidden] on fade and hint together, only
+   while the table actually overflows. */
+.nsg-prose .table-shell {
+  position: relative;
+  margin: 1.7em 0;
+}
+
+.nsg-prose .table-wrap {
+  overflow-x: auto;
+}
+
+.nsg-prose .table-shell table {
+  margin: 0;
+}
+
+.nsg-prose .table-fade {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 56px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to right, transparent, var(--color-surface));
+}
+
+.nsg-prose .table-hint {
+  position: absolute;
+  top: -8px;
+  right: 10px;
+  z-index: 3;
+  padding: 0 6px;
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Callouts: a card that asks for something. The kind is a data attribute, so a
+   new kind is a class-free addition. */
+.nsg-prose .callout {
+  margin: 1.8em 0;
+  padding: 14px 18px;
+  border: var(--nsg-border-width) solid var(--color-border);
+  border-left: 3px solid var(--color-primary-500);
+  background: var(--color-surface-sunken);
+}
+
+.nsg-prose .callout-title {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-primary-600);
+}
+
+.nsg-prose .callout p {
+  margin: 0.5em 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.nsg-prose .callout[data-kind='tip'] {
+  border-left-color: var(--color-success);
+}
+
+.nsg-prose .callout[data-kind='tip'] .callout-title {
+  color: var(--color-success);
+}
+
+.nsg-prose .callout[data-kind='warn'] {
+  border-left-color: var(--color-warning);
+}
+
+.nsg-prose .callout[data-kind='warn'] .callout-title {
+  color: var(--color-warning);
+}
+
+.nsg-prose .callout[data-kind='danger'] {
+  border-left-color: var(--color-danger);
+}
+
+.nsg-prose .callout[data-kind='danger'] .callout-title {
+  color: var(--color-danger);
+}
+
+.nsg-prose .callout[data-kind='important'] {
+  border-left-color: var(--color-danger);
+}
+
+.nsg-prose .callout[data-kind='important'] .callout-title {
+  color: var(--color-danger);
+}
+
+/* Diagrams: vector, no plate — the drawing is the rule work. The source shows
+   until the page draws it, and stays visible if drawing fails. */
+.nsg-prose .diagram {
+  margin: 1.8em 0;
+}
+
+.nsg-prose .diagram-canvas {
+  overflow-x: auto;
+}
+
+.nsg-prose .diagram-canvas svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.nsg-prose .diagram-src {
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.nsg-prose .diagram-note {
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-danger);
+}
+
+/* Heading permalinks: quiet until the heading is hovered or the link is focused.
+   The app copies the URL; the glyph never navigates. */
+.nsg-prose .header-anchor {
+  margin-left: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.nsg-prose .header-anchor::after {
+  content: attr(data-label);
+}
+
+.nsg-prose :is(h1, h2, h3, h4):hover .header-anchor,
+.nsg-prose .header-anchor:focus-visible {
+  opacity: 1;
+}
+
+.nsg-prose .header-anchor:hover {
+  color: var(--color-text);
+}
+
+@media (hover: none) {
+  .nsg-prose .header-anchor {
+    opacity: 1;
+  }
+}

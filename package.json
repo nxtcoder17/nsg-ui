@@ -3,6 +3,9 @@
   "version": "0.0.1",
   "description": "Not-So-Good UI - A SolidJS component library with Tailwind CSS",
   "type": "module",
+  "workspaces": [
+    "@ext/*"
+  ],
   "main": "./dist/index/index.js",
   "module": "./dist/index/index.js",
   "types": "./dist/index/index.d.ts",

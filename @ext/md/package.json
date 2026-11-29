@@ -1,0 +1,28 @@
+{
+  "name": "nsg-ui-md",
+  "version": "0.0.1",
+  "description": "Reading typography for rendered markdown, on the nsg-ui foundations",
+  "type": "module",
+  "exports": {
+    "./prose.css": "./prose.css"
+  },
+  "files": [
+    "prose.css",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "nsg-ui": ">=0.1.1"
+  },
+  "keywords": [
+    "nsg-ui",
+    "markdown",
+    "prose",
+    "typography",
+    "css"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nxtcoder17/nsg-ui"
+  }
+}
