@@ -172,6 +172,14 @@
   overflow-x: auto;
 }
 
+/* Selected, an inline chip keeps its own plate: the highlight cannot paint over
+   a background, so on a dark plate the highlight would leave ink on ink. A
+   fence keeps the highlight -- its syntax colours are already the point. */
+.nsg-prose :not(pre) > code::selection {
+  background: var(--color-surface-sunken);
+  color: var(--color-text);
+}
+
 .nsg-prose pre code {
   font-size: 0.78rem;
   line-height: 1.65;
