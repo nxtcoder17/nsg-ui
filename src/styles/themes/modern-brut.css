@@ -441,6 +441,10 @@
   --nsg-spot-2-deep: #c2410c; /* the same conflict at ink strength (5.2:1) */
   --nsg-spot-3: #c8a000; /* NOTE: acid, darkened until it reads on paper */
   --nsg-spot-3-ink: color-mix(in oklab, var(--nsg-spot-3) 58%, var(--nsg-ink));
+  /* The acid is the one fill that stays bright in both plates, so a label ON it
+   * cannot ride --color-text (which flips to the light ink in dark). This is the
+   * ink for acid surfaces: prose's ==mark== is the first consumer. */
+  --nsg-ink-on-acid: #111113;
   --nsg-ok: #127a45; /* ok, and nothing else */
   --nsg-block: 6px 6px 0 var(--nsg-ink); /* the screen's action, and a card's hover */
 
