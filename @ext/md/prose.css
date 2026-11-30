@@ -313,14 +313,20 @@
   background: var(--color-surface-sunken);
 }
 
+/* zero line-height keeps a raised or lowered glyph from opening the line box,
+   which otherwise leaves a gap in the paragraph above it */
+.nsg-prose sub,
+.nsg-prose sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
 .nsg-prose sub {
   vertical-align: sub;
-  font-size: 0.72em;
 }
 
 .nsg-prose sup {
   vertical-align: super;
-  font-size: 0.72em;
 }
 
 .nsg-prose math {
