@@ -401,7 +401,9 @@
   padding: 0.02em 0.12em;
 }
 
-.nsg-prose del {
+/* markdown-it renders ~~struck~~ as <s>, and raw HTML can arrive as either */
+.nsg-prose del,
+.nsg-prose s {
   text-decoration: line-through;
   text-decoration-thickness: var(--nsg-border-width);
   color: var(--color-text-muted);
