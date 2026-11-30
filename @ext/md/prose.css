@@ -661,6 +661,34 @@
 
 /* Diagrams: vector, no plate — the drawing is the rule work. The source shows
    until the page draws it, and stays visible if drawing fails. */
+/* Video embeds: the player fills the measure at 16:9, on the same rule as
+   every other plate. The page builds the iframe; this only sizes it. */
+.nsg-prose .embed {
+  margin: 1.9em 0;
+}
+
+.nsg-prose .embed iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: var(--nsg-border-width) solid var(--color-border);
+  background: var(--color-surface-sunken);
+}
+
+.nsg-prose .embed-invalid {
+  border: var(--nsg-border-width) solid var(--color-border);
+  border-left: 3px solid var(--color-danger);
+  background: var(--color-surface-sunken);
+  padding: 10px 14px;
+}
+
+.nsg-prose .embed-invalid p {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--color-danger);
+}
+
 .nsg-prose .diagram {
   margin: 1.8em 0;
 }
