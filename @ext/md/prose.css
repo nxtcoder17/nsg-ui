@@ -651,6 +651,58 @@
   color: var(--color-danger);
 }
 
+/* Diagrams: vector, no plate — the drawing is the rule work. A wide flow is
+   scaled down to fit the measure, so its labels shrink with it; the enlarge chip
+   opens a redraw at the viewport's width. */
+.nsg-prose .diagram-zoom {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+
+.nsg-prose .diagram {
+  position: relative;
+}
+
+.nsg-prose .diagram:hover .diagram-zoom,
+.nsg-prose .diagram-zoom:focus-visible {
+  opacity: 1;
+}
+
+.nsg-prose .diagram-zoom svg {
+  width: 12px;
+  height: 12px;
+}
+
+.nsg-prose .diagram-zoom:hover {
+  border-color: var(--color-border);
+  color: var(--color-text);
+  box-shadow: 2px 2px 0 var(--color-border);
+  transform: translate(-1px, -1px);
+}
+
+@media (hover: none) {
+  .nsg-prose .diagram-zoom {
+    opacity: 1;
+  }
+}
+
 /* Diagrams: vector, no plate — the drawing is the rule work. The source shows
    until the page draws it, and stays visible if drawing fails. */
 /* Video embeds: the player fills the measure at 16:9, on the same rule as
